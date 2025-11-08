@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Music Generator</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap');
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #141E30, #243B55);
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+            backdrop-filter: blur(10px);
+            text-align: center;
+            width: 90%;
+            max-width: 600px;
+        }
+
+        h1 {
+            font-size: 2rem;
+            color: #00E0FF;
+            margin-bottom: 20px;
+            letter-spacing: 1px;
+        }
+
+        textarea {
+            width: 90%;
+            height: 120px;
+            padding: 15px;
+            border-radius: 10px;
+            border: none;
+            outline: none;
+            resize: none;
+            font-size: 16px;
+            margin-bottom: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+
+        button {
+            background-color: #00E0FF;
+            color: black;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            background-color: #00bcd4;
+            transform: scale(1.05);
+        }
+
+        .result {
+            margin-top: 25px;
+            animation: fadeIn 0.8s ease;
+        }
+
+        .mood {
+            font-size: 18px;
+            color: #FFD700;
+        }
+
+        .sentiment {
+            font-size: 18px;
+            color: #00E0FF;
+        }
+
+        audio {
+            margin-top: 15px;
+            width: 100%;
+            outline: none;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎧 AI Music Generator</h1>
+        <form method="POST">
+            {% csrf_token %}
+            <textarea name="text" placeholder="Type something to express your mood...">{{ result.text|default_if_none:'' }}</textarea><br>
+            <button type="submit">Generate Music</button>
+        </form>
+
+        {% if result %}
+        <div class="result">
+            <p class="mood">🧠 Mood: <strong>{{ result.mood }}</strong></p>
+            <p class="sentiment">💬 Sentiment: <strong>{{ result.sentiment }}</strong></p>
+            <audio controls autoplay>
+                <source src="{{ result.music_url }}" type="audio/wav">
+                Your browser does not support the audio element.
+            </audio>
+        </div>
+        {% endif %}
+    </div>
+</body>
+</html>
