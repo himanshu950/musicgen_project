@@ -1,0 +1,613 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<style>
+  .dash-wrapper {
+    max-width: 1100px;
+    margin: 28px auto 40px;
+    padding: 0 16px;
+  }
+
+  .dash-hero {
+    background: rgba(15,23,42,0.98);
+    border-radius: 22px;
+    padding: 22px 22px 20px;
+    border: 1px solid rgba(56,189,248,0.35);
+    box-shadow: 0 0 26px rgba(56,189,248,0.5);
+    margin-bottom: 18px;
+  }
+
+  .dash-title {
+    font-size: 24px;
+    font-weight: 800;
+    color: #38bdf8;
+    margin-bottom: 6px;
+  }
+
+  .dash-sub {
+    font-size: 14px;
+    color: #cbd5e1;
+  }
+
+  /* ⭐ Animated Profile Strip */
+  .profile-strip {
+    margin-top: 10px;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    border-radius: 16px;
+    background: radial-gradient(circle at top left, #020617, #020617, #020617);
+    border: 1px solid rgba(56,189,248,0.45);
+    box-shadow: 0 0 20px rgba(56,189,248,0.5);
+    animation: floatCard 6s ease-in-out infinite;
+  }
+
+  @keyframes floatCard {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-4px); }
+  }
+
+  .profile-avatar {
+    position: relative;
+    width: 52px;
+    height: 52px;
+    border-radius: 999px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle at top, #38bdf8, #0ea5e9, #0f172a);
+  }
+
+  .profile-avatar::before {
+    content: "";
+    position: absolute;
+    inset: -4px;
+    border-radius: inherit;
+    background: conic-gradient(from 0deg, #22c55e, #38bdf8, #eab308, #22c55e);
+    opacity: 0.6;
+    filter: blur(6px);
+    z-index: -1;
+    animation: spinGlow 10s linear infinite;
+  }
+
+  .profile-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: inherit;
+    border: 2px solid rgba(15,23,42,0.9);
+  }
+
+  .profile-avatar span {
+    font-size: 20px;
+    font-weight: 700;
+    color: #e5f2ff;
+  }
+
+  .profile-meta {
+    flex: 1;
+  }
+
+  .profile-meta-title {
+    font-size: 14px;
+    color: #e5f2ff;
+    font-weight: 600;
+  }
+
+  .profile-meta-sub {
+    font-size: 12px;
+    color: #9ca3af;
+  }
+
+  .profile-meta-sub b {
+    color: #4ade80;
+  }
+
+  /* ⭐ GAMIFICATION SECTION */
+  .gamify-box {
+    background: rgba(22,33,55,0.96);
+    border: 1px solid rgba(56,189,248,0.35);
+    border-radius: 18px;
+    padding: 16px 18px;
+    margin-top: 12px;
+    box-shadow: 0 0 22px rgba(56,189,248,0.35);
+  }
+  .gamify-row {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 14px;
+  }
+  .streak, .xp, .badge {
+    font-size: 14px;
+    font-weight: 600;
+    color: #e5f2ff;
+  }
+  .badge span {
+    background: #4ade80;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    color: #042f18;
+  }
+
+  .xp-bar {
+    margin-top: 8px;
+    height: 9px;
+    border-radius: 999px;
+    background: rgba(56,189,248,0.2);
+    overflow: hidden;
+  }
+  .xp-fill {
+    height: 100%;
+    background: linear-gradient(90deg,#4ade80,#22c55e);
+    width: 0%;
+    transition: width 0.4s ease-in-out;
+  }
+
+  .achievements-log {
+    text-align: center;
+    margin-top: 10px;
+    font-size: 13px;
+    color: #8be9a0;
+  }
+
+  /* Main cards */
+  .dash-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 18px;
+    margin-top: 20px;
+  }
+
+  .dash-card {
+    background: rgba(15,23,42,0.98);
+    border-radius: 18px;
+    padding: 16px 16px 14px;
+    border: 1px solid rgba(56,189,248,0.35);
+    box-shadow: 0 0 18px rgba(56,189,248,0.4);
+  }
+
+  .dash-card h3 {
+    font-size: 16px;
+    color: #e5f2ff;
+    margin-bottom: 6px;
+  }
+
+  .dash-card p {
+    font-size: 13px;
+    color: #cbd5e1;
+    margin-bottom: 10px;
+  }
+
+  .dash-card a {
+    display: inline-block;
+    padding: 7px 14px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+    color: #f9fafb;
+    background: #22c55e;
+  }
+
+  .dash-card a.secondary {
+    background: rgba(56,189,248,0.15);
+    color: #e0f2fe;
+    border: 1px solid rgba(56,189,248,0.7);
+  }
+
+  /* 💬 Community Feed */
+  .community-box {
+    margin-top: 28px;
+    background: rgba(15,23,42,0.98);
+    border-radius: 20px;
+    padding: 20px 18px 18px;
+    border: 1px solid rgba(56,189,248,0.35);
+    box-shadow: 0 0 24px rgba(56,189,248,0.45);
+  }
+
+  .community-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: #38bdf8;
+    margin-bottom: 4px;
+  }
+
+  .community-sub {
+    font-size: 13px;
+    color: #cbd5e1;
+    margin-bottom: 14px;
+  }
+
+  .feed-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .feed-item {
+    padding: 10px 12px;
+    border-radius: 14px;
+    background: rgba(15,23,42,0.9);
+    border: 1px solid rgba(56,189,248,0.2);
+  }
+
+  .feed-header {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    margin-bottom: 4px;
+  }
+
+  .feed-user {
+    font-weight: 600;
+    color: #e5f2ff;
+  }
+
+  .feed-time {
+    color: #9ca3af;
+  }
+
+  .feed-mood {
+    font-size: 13px;
+    color: #22c55e;
+    margin-bottom: 2px;
+  }
+
+  .feed-text {
+    font-size: 13px;
+    color: #cbd5e1;
+  }
+
+  .community-empty {
+    text-align: center;
+    font-size: 13px;
+    color: #94a3b8;
+  }
+
+  /* About section */
+  .about-box {
+    background: rgba(15,23,42,0.98);
+    border-radius: 22px;
+    padding: 26px 26px 30px;
+    border: 1px solid rgba(56,189,248,0.28);
+    box-shadow: 0 0 32px rgba(56,189,248,0.4);
+    margin-top: 28px;
+  }
+
+  .about-title {
+    font-size: 22px;
+    font-weight: 800;
+    color: #4ade80;
+    margin-bottom: 8px;
+    text-align: center;
+  }
+
+  .about-text {
+    text-align: center;
+    font-size: 14px;
+    color: #dbeafe;
+    margin-bottom: 18px;
+  }
+
+  .stack-grid {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .stack-pill {
+    padding: 8px 14px;
+    border-radius: 999px;
+    background: rgba(56,189,248,0.15);
+    border: 1px solid rgba(56,189,248,0.4);
+    color: #e2f2ff;
+    font-size: 12px;
+    font-weight: 600;
+    transition: 0.25s;
+  }
+
+  .stack-pill:hover {
+    background: rgba(56,189,248,0.35);
+    transform: translateY(-2px);
+  }
+
+  .credit {
+    margin-top: 6px;
+    text-align: center;
+    font-size: 14px;
+    color: #c7f9cc;
+    font-weight: 600;
+  }
+
+  .credit span {
+    color: #38bdf8;
+    font-weight: 800;
+  }
+
+  /* Achievement Popup */
+  .achievement-popup {
+    position: fixed;
+    inset: 0;
+    background: rgba(15,23,42,0.9);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    z-index: 9999;
+  }
+
+  .achievement-box {
+    background: rgba(15,23,42,1);
+    padding: 22px 30px;
+    border-radius: 18px;
+    border: 1px solid rgba(56,189,248,0.4);
+    box-shadow: 0 0 28px rgba(56,189,248,0.55);
+    text-align: center;
+  }
+
+  .achievement-box h2 {
+    font-size: 20px;
+    color: #4ade80;
+    margin-bottom: 8px;
+  }
+
+  .achievement-box p {
+    font-size: 14px;
+    color: #e5f7ff;
+    margin-bottom: 14px;
+  }
+
+  .achievement-box button {
+    padding: 8px 18px;
+    border-radius: 999px;
+    font-size: 13px;
+    border: none;
+    cursor: pointer;
+    background: #38bdf8;
+    color: #042f2a;
+    font-weight: 700;
+  }
+
+  /* 📱 XP Toast */
+  .xp-toast {
+    position: fixed;
+    bottom: 22px;
+    right: 20px;
+    background: rgba(22,163,74,0.96);
+    color: #ecfdf5;
+    padding: 9px 16px;
+    border-radius: 999px;
+    box-shadow: 0 0 18px rgba(22,163,74,0.8);
+    font-size: 13px;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(20px);
+    transition: opacity 0.25s ease, transform 0.25s ease;
+    z-index: 9998;
+  }
+
+  .xp-toast.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  @media (max-width: 640px) {
+    .dash-title { font-size: 21px; }
+    .profile-strip { flex-direction: row; align-items: center; }
+  }
+</style>
+
+<div class="dash-wrapper">
+  <div class="dash-hero">
+    <div class="dash-title">Welcome back, {{ user.username }} 👋</div>
+    <p class="dash-sub">
+      This is your personal MusicGen dashboard. Start a new mood session, check your past vibes, or update your profile.
+    </p>
+
+    <div class="profile-strip">
+      <div class="profile-avatar">
+        {% if user.profile.image %}
+          <img src="{{ user.profile.image.url }}" alt="Profile">
+        {% else %}
+          <span>{{ user.username|slice:":1"|upper }}</span>
+        {% endif %}
+      </div>
+      <div class="profile-meta">
+        <div class="profile-meta-title">
+          {{ user.username }} • <span id="level-text">Level 1</span>
+        </div>
+        <div class="profile-meta-sub">
+          Current streak: <b><span id="streak-text">0</span> days</b> • XP: <b><span id="xp-text">0</span></b>
+        </div>
+      </div>
+    </div>
+
+    <div class="gamify-box">
+      <div class="gamify-row">
+        <div class="streak">🔥 Streak: <span id="streak">0</span> days</div>
+        <div class="xp">⚡ XP: <span id="xp">0</span></div>
+        <div class="badge">🏅 Level: <span id="level-badge">Beginner</span></div>
+      </div>
+      <div class="xp-bar">
+        <div id="xp-fill" class="xp-fill"></div>
+      </div>
+      <div class="achievements-log" id="achievements-log"></div>
+    </div>
+
+    <div class="dash-grid">
+      <div class="dash-card">
+        <h3>🎧 Start a new mood session</h3>
+        <p>Describe how you feel right now and get fresh AI-powered song suggestions.</p>
+        <a href="{% url 'home' %}" id="start-session-link">Open Mood Generator</a>
+      </div>
+
+      <div class="dash-card">
+        <h3>📜 Music Memory Vault</h3>
+        <p>Revisit songs and moods you’ve explored earlier with MusicGen Studio.</p>
+        <a href="{% url 'history' %}" class="secondary">View History</a>
+      </div>
+
+      <div class="dash-card">
+        <h3>👤 Profile & Avatar</h3>
+        <p>Update your profile picture, bio or contact details anytime.</p>
+        <a href="{% url 'profile' %}" class="secondary">Manage Profile</a>
+      </div>
+    </div>
+  </div>
+
+  {% if recent %}
+  <div class="community-box">
+    <div class="community-title">Community Feed</div>
+    <p class="community-sub">Your latest shared moods & vibes with MusicGen Studio.</p>
+    <div class="feed-list">
+      {% for item in recent %}
+      <div class="feed-item">
+        <div class="feed-header">
+          <span class="feed-user">{{ user.username }}</span>
+          <span class="feed-time">{{ item.created_at|date:"M d, g:i a" }}</span>
+        </div>
+        <div class="feed-mood">Mood: {{ item.mood|title }} • {{ item.sentiment|title }}</div>
+        <div class="feed-text">“{{ item.prompt|default:"Image Uploaded"|truncatechars:80 }}”</div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% else %}
+  <div class="community-box">
+    <div class="community-title">Community Feed</div>
+    <p class="community-sub">Your latest shared moods & vibes with MusicGen Studio.</p>
+    <div class="community-empty">
+      No mood sessions yet. Generate your first vibe from the home page 🎶
+    </div>
+  </div>
+  {% endif %}
+
+  <div class="about-box">
+    <div class="about-title"> About MusicGen Studio</div>
+    <div class="about-text">
+      MusicGen Studio detects your <b>mood</b> using AI and suggests <b>perfect matching songs</b>
+      fetched live from <b>Spotify</b> ✨
+    </div>
+
+    <div class="stack-grid">
+      <div class="stack-pill">🧠 Python</div>
+      <div class="stack-pill">🔥 Django</div>
+      <div class="stack-pill">🎵 Spotify Web API</div>
+      <div class="stack-pill">📌 TensorFlow ML</div>
+      <div class="stack-pill">🎨 HTML / CSS / JS</div>
+      <div class="stack-pill">⚡ Neural UI / Glassmorphism</div>
+    </div>
+
+    <div class="credit">
+      Designed & Developed by Himanshu | Made specially for you, <span>{{ user.username }}</span> 💙
+    </div>
+  </div>
+</div>
+
+<!-- Achievement Popup -->
+<div class="achievement-popup" id="ach-popup">
+  <div class="achievement-box">
+    <h2 id="ach-title">Achievement Unlocked 🎉</h2>
+    <p id="ach-desc"></p>
+    <button onclick="closeAchPopup()">Close</button>
+  </div>
+</div>
+
+<!-- XP Toast -->
+<div id="xp-toast" class="xp-toast">+10 XP gained! 🔥</div>
+
+<script>
+  let xp = parseInt(localStorage.getItem("xp") || "0");
+  let level = parseInt(localStorage.getItem("level") || "1");
+  let streak = parseInt(localStorage.getItem("streak") || "0");
+  let lastVisit = localStorage.getItem("lastVisit") || "";
+  let achievements = JSON.parse(localStorage.getItem("achievements") || "[]");
+
+  const today = new Date().toDateString();
+
+  if (lastVisit !== today) {
+    streak += 1;
+    localStorage.setItem("streak", streak);
+    localStorage.setItem("lastVisit", today);
+    addXP(5, false);
+  }
+
+  function updateUI() {
+    document.getElementById("xp").textContent = xp;
+    document.getElementById("streak").textContent = streak;
+    document.getElementById("xp-text").textContent = xp;
+    document.getElementById("streak-text").textContent = streak;
+
+    const levelNames = ["Beginner","Explorer","Vibe Master","Melody Legend","Music Lord"];
+    const levelName = levelNames[Math.min(level - 1, levelNames.length - 1)];
+    document.getElementById("level-badge").textContent = levelName;
+    document.getElementById("level-text").textContent = "Level " + level + " · " + levelName;
+
+    const fill = document.getElementById("xp-fill");
+    fill.style.width = (xp % 100) + "%";
+
+    const log = document.getElementById("achievements-log");
+    log.textContent = achievements.length ? "🏆 " + achievements.join(" • ") : "";
+  }
+
+  function showToast(message) {
+    const toast = document.getElementById("xp-toast");
+    if (!toast) return;
+    toast.textContent = message;
+    toast.classList.add("show");
+    setTimeout(() => {
+      toast.classList.remove("show");
+    }, 2500);
+  }
+
+  function unlockAchievement(title, description) {
+    if (!achievements.includes(title)) {
+      achievements.push(title);
+      localStorage.setItem("achievements", JSON.stringify(achievements));
+      document.getElementById("ach-title").textContent = title;
+      document.getElementById("ach-desc").textContent = description;
+      document.getElementById("ach-popup").style.display = "flex";
+    }
+    updateUI();
+  }
+
+  function closeAchPopup() {
+    document.getElementById("ach-popup").style.display = "none";
+  }
+
+  function addXP(amount, showToastFlag = true) {
+    xp += amount;
+    if (xp >= level * 100) {
+      xp = 0;
+      level += 1;
+      unlockAchievement("Leveled Up", `You reached Level ${level} 🎉`);
+    }
+    localStorage.setItem("xp", xp);
+    localStorage.setItem("level", level);
+    updateUI();
+    if (showToastFlag) {
+      showToast("+" + amount + " XP gained! 🔥");
+    }
+  }
+
+  const startLink = document.getElementById("start-session-link");
+  if (startLink) {
+    startLink.addEventListener("click", function(e) {
+      e.preventDefault();
+      addXP(10, true);
+      const target = this.href;
+      setTimeout(() => { window.location.href = target; }, 600);
+    });
+  }
+
+  updateUI();
+</script>
+
+{% endblock %}

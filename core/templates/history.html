@@ -1,0 +1,168 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<style>
+  body {
+    background: linear-gradient(135deg, #071425, #06101d, #0a1b33);
+    background-size: 300% 300%;
+    animation: smoothBG 15s ease infinite;
+  }
+  @keyframes smoothBG {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  .history-container {
+    max-width: 1350px;
+    margin: 30px auto;
+    display: grid;
+    grid-template-columns: 1.6fr 1fr;
+    gap: 24px;
+  }
+
+  .left-side {
+    display: flex;
+    flex-direction: column;
+    gap: 26px;
+  }
+
+  .music-card {
+    background: rgba(255,255,255,0.06);
+    backdrop-filter: blur(13px);
+    border-radius: 22px;
+    border: 1px solid rgba(0,200,255,0.18);
+    padding: 26px;
+    box-shadow: 0 0 22px rgba(0,200,255,0.25);
+    transition: .35s ease;
+  }
+  .music-card:hover {
+    transform: translateY(-7px);
+    box-shadow: 0 0 30px rgba(0,200,255,0.55);
+  }
+
+  .title {
+    font-size: 32px;
+    text-align: center;
+    font-weight: 800;
+    color: #00eaff;
+    margin-bottom: 28px;
+    text-shadow: 0 0 18px rgba(0,200,255,0.6);
+  }
+
+  /* Neon Animation */
+  .bars { margin: 18px 0; text-align: center; }
+  .bar {
+    display: inline-block;
+    width: 10px;
+    height: 12px;
+    margin: 0 3px;
+    background: #00eaff;
+    border-radius: 4px;
+    box-shadow: 0 0 12px #00eaff;
+    animation: dance 0.65s infinite ease-in-out;
+  }
+  @keyframes dance {
+    0% { transform: scaleY(.4); }
+    50% { transform: scaleY(1); }
+    100% { transform: scaleY(.4); }
+  }
+  .bar:nth-child(odd){ animation-delay: .15s; }
+  .bar:nth-child(even){ animation-delay: .3s; }
+
+  /* Right Sidebar */
+  .sidebar {
+    background: rgba(255,255,255,0.05);
+    border-radius: 22px;
+    border: 1px solid rgba(0,200,255,0.2);
+    padding: 28px 32px;
+    height: fit-content;
+    position: sticky;
+    top: 80px;
+    box-shadow: 0 0 25px rgba(0,200,255,0.25);
+  }
+  .sidebar h3 {
+    color: #00eaff;
+    font-size: 22px;
+    margin-bottom: 14px;
+  }
+  .sidebar p {
+    color: #cae9ff;
+    font-size: 15px;
+    margin-bottom: 9px;
+    line-height: 1.35;
+  }
+
+  .spotify-btn {
+    display: inline-block;
+    background: #1db954;
+    padding: 8px 15px;
+    border-radius: 999px;
+    color: white;
+    text-decoration: none;
+    font-weight: 600;
+    margin-top: 6px;
+    box-shadow: 0 0 14px rgba(0,255,130,.5);
+  }
+  .danger-btn { color:#ff6363; font-weight: 600; margin-left: 12px; cursor:pointer;}
+  .listen-btn {
+    background: #00c8ff;
+    border-radius: 8px;
+    padding: 7px 14px;
+    color: white;
+    border:none;
+    font-weight: 600;
+    cursor:pointer;
+  }
+</style>
+
+<h2 class="title">🎧 Your Music Memory Vault</h2>
+
+<div class="history-container">
+
+  <!-- LEFT SIDE: ALL HISTORY VERTICAL -->
+  <div class="left-side">
+    {% for item in history %}
+    <div class="music-card">
+
+      <h2 style="color:#00eaff; font-size:22px;">{{ item.mood|capfirst }} 🎵</h2>
+
+      <p style="color:#a1d7ff; font-size:14px;">
+        <b>Prompt:</b> {{ item.prompt }}  
+      </p>
+      <p style="color:#8dd7ff; font-size:14px;">
+        <b>AI Suggestion:</b> {{ item.suggestion }}
+      </p>
+
+      <!-- Neon Animation -->
+      <div class="bars">
+        {% for i in "**************" %}
+        <div class="bar"></div>
+        {% endfor %}
+      </div>
+
+      <div style="background:rgba(255,255,255,0.09); padding:12px; border-radius:12px; margin-top:14px;">
+        <p style="color:#d2ebff;font-size:15px;"><b>🎶 Song:</b> {{ item.song_name }}</p>
+        <p style="color:#9bd5ff;font-size:14px;"><b>👤 Artist:</b> {{ item.song_artist }}</p>
+        <a href="{{ item.song_url }}" target="_blank" class="spotify-btn">▶ Play on Spotify</a>
+      </div>
+
+      <button class="listen-btn" onclick="window.location.href='/?mood={{ item.prompt }}'">▶ Listen Again</button>
+      <a href="{% url 'delete_history' item.id %}" class="danger-btn">🗑 Delete</a>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- RIGHT SIDEBAR (STATIC) -->
+  <div class="sidebar">
+    <h3>🎵 Did You Know?</h3>
+    <p>🔥 Music increases productivity and focus by 15%.</p>
+    <p>💙 Lo-Fi beats help reduce stress and anxiety.</p>
+    <p>⚡ Mood history trains AI to select perfect songs for you.</p>
+    <p>🧠 Listening to music releases dopamine — the happiness hormone.</p>
+    <p>🌙 Calm tracks before sleep help improve rest quality.</p>
+    <p>🎸 Bass-heavy music boosts confidence & energy.</p>
+  </div>
+
+</div>
+{% endblock %}

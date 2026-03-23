@@ -1,0 +1,77 @@
+{% extends 'musicgen/base.html' %}
+{% block content %}
+<div class="card">
+  <h2>🎵 Generated Music Result</h2>
+
+  <p><strong>Prompt:</strong> {{ gen.prompt.text }}</p>
+  <p><strong>Duration:</strong> {{ gen.duration_s }} seconds</p>
+  <p><strong>Moods:</strong> {{ gen.prompt.analysis.top_moods }}</p>
+
+  <h3>🎧 Listen Now:</h3>
+  <audio controls style="width:100%;margin-top:10px;">
+    <source src="{% url 'musicgen:audio_blob' gen.audio_blob.id %}" type="audio/wav">
+    Your browser does not support audio playback.
+  </audio>
+
+  <br><br>
+  <h3>🎶 Spotify Recommendations:</h3>
+  {% if gen.prompt.analysis.spotify_tracks %}
+    {% for track in gen.prompt.analysis.spotify_tracks %}
+      <div style="margin-bottom:20px;border:1px solid #ccc;border-radius:8px;padding:10px;">
+
+        <!-- ⭐ Album Poster (optional) -->
+        {% if track.album_image %}
+          <div style="text-align:center;">
+            <img src="{{ track.album_image }}" style="width:150px;border-radius:10px;margin-bottom:12px;">
+          </div>
+        {% endif %}
+
+        <p><b>{{ track.name }}</b> — {{ track.artists }}</p>
+
+        {% if track.preview_url %}
+          <!-- 🔊 Audio Player -->
+          <audio controls style="width:100%; margin-bottom:10px;">
+            <source src="{{ track.preview_url }}" type="audio/mpeg">
+          </audio>
+
+          <!-- ⬇ Download Button -->
+          <a href="{{ track.preview_url }}" download="{{ track.name }}.mp3">
+            <button style="
+              background:#1DB954;
+              margin-top:5px;
+              padding:10px 12px;
+              color:white;
+              border:none;
+              width:100%;
+              border-radius:6px;
+              cursor:pointer;
+              font-size:15px;">
+              ⬇ Download Song Preview
+            </button>
+          </a>
+
+        {% else %}
+          <!-- Fallback Spotify Player -->
+          <iframe src="https://open.spotify.com/embed/track/{{ track.spotify_url|cut:'https://open.spotify.com/track/' }}"
+                  width="100%" height="80" frameborder="0"
+                  allowtransparency="true" allow="encrypted-media"></iframe>
+        {% endif %}
+      </div>
+    {% endfor %}
+  {% else %}
+    <p>No Spotify tracks found.</p>
+  {% endif %}
+</div>
+
+<style>
+audio {
+  border-radius: 10px;
+  outline: none;
+}
+.card {
+  box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+  padding: 20px;
+  border-radius: 10px;
+}
+</style>
+{% endblock %}

@@ -1,0 +1,142 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<style>
+  body {
+    background: radial-gradient(circle at center, #061426, #020617);
+  }
+  .profile-wrapper {
+    max-width: 1050px;
+    margin: 40px auto;
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: 26px;
+    padding: 0 16px;
+  }
+  .profile-box {
+    background: rgba(255,255,255,0.06);
+    backdrop-filter: blur(14px);
+    border-radius: 20px;
+    border: 1px solid rgba(0,200,255,0.18);
+    padding: 24px 28px;
+    box-shadow: 0 0 24px rgba(0,200,255,0.25);
+  }
+  .avatar-box { text-align: center; margin-bottom: 10px; }
+  .avatar-circle {
+    width: 120px; height: 120px; margin: auto;
+    border-radius: 999px; overflow: hidden;
+    border: 3px solid #00eaff;
+    box-shadow: 0 0 20px rgba(0,200,255,0.55);
+  }
+  .avatar-circle img { width: 100%; height: 100%; object-fit: cover; }
+  .username-display {
+    margin-top: 10px; font-size: 24px; font-weight: 700;
+    text-align: center; color: #00eaff;
+  }
+
+  /* ★ XP + Level */
+  .xp-strip {
+    margin: 14px auto 20px; width: 88%;
+    background: rgba(255,255,255,0.12);
+    height: 10px; border-radius: 999px; overflow: hidden;
+  }
+  .xp-fill {
+    height: 100%;
+    background: linear-gradient(90deg,#4ade80,#22c55e);
+    width: {{ profile.xp }}%;
+  }
+  .level-text {
+    text-align: center; margin-bottom: 4px;
+    color: #8af0a2; font-weight: 700;
+  }
+
+  form label {
+    font-size: 14px; font-weight: 600; color: #d9f3ff; margin-bottom: 4px; display: block;
+  }
+  form input, form textarea {
+    width: 100%; border-radius: 10px;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(0,200,255,0.25);
+    padding: 10px 14px; color: #e8faff; margin-bottom: 14px;
+  }
+  form textarea { height: 95px; resize: none; }
+  form button {
+    width: 100%; margin-top: 8px; padding: 12px;
+    border-radius: 999px; border: none;
+    background: linear-gradient(90deg,#00eaff,#008cff);
+    font-weight: 700; font-size: 14px;
+    cursor: pointer; color: #07212b;
+  }
+  form button:hover {
+    box-shadow: 0 0 15px rgba(0,200,255,0.8);
+    transform: scale(1.03);
+  }
+
+  /* Right Side Info */
+  .info-box {
+    background: rgba(255,255,255,0.05);
+    border-radius: 20px;
+    border: 1px solid rgba(0,200,255,0.18);
+    padding: 24px;
+    height: fit-content;
+    box-shadow: 0 0 20px rgba(0,200,255,0.2);
+  }
+  .info-title {
+    font-size: 18px; font-weight: 800; color: #00eaff; margin-bottom: 12px;
+  }
+  .info-text { font-size: 14px; color: #d8eaff; line-height: 1.45; }
+  .tip {
+    margin-top: 12px; padding: 10px 14px;
+    background: rgba(0,200,255,0.12);
+    border: 1px solid rgba(0,200,255,0.3);
+    border-radius: 12px;
+    font-size: 13px; color: #9fe8ff;
+  }
+</style>
+
+<div class="profile-wrapper">
+
+  <!-- LEFT -->
+  <div class="profile-box">
+    <div class="avatar-box">
+      <div class="avatar-circle">
+        {% if user.profile.image %}
+          <img src="{{ user.profile.image.url }}" />
+        {% else %}
+          <img src="/static/default.jpg" />
+        {% endif %}
+      </div>
+      <div class="username-display">{{ user.username }}</div>
+
+      <div class="level-text">
+        ⭐ Level {{ user.profile.level }} • XP {{ user.profile.xp }}
+      </div>
+      <div class="xp-strip"><div class="xp-fill" style="width: {{ user.profile.xp }}%;"></div></div>
+    </div>
+
+    <form method="POST" enctype="multipart/form-data">
+      {% csrf_token %}
+      {{ u_form.username.label_tag }} {{ u_form.username }}
+      {{ u_form.email.label_tag }} {{ u_form.email }}
+      {{ p_form.image.label_tag }} {{ p_form.image }}
+      {{ p_form.bio.label_tag }} {{ p_form.bio }}
+      {{ p_form.phone.label_tag }} {{ p_form.phone }}
+      <button type="submit">Save Changes 🚀</button>
+    </form>
+  </div>
+
+  <!-- RIGHT -->
+  <div class="info-box">
+    <div class="info-title">Why updating profile matters ✨</div>
+    <div class="info-text">
+      The more you personalize your profile, the smarter your music suggestions get.
+      MusicGen Studio learns from your preferences to match your mood perfectly.
+    </div>
+    <div class="tip">🎧 A good bio sharpens song prediction accuracy</div>
+    <div class="tip">🖼 Updated avatar boosts profile trust & score</div>
+    <div class="tip">📱 Phone enables future rewards & special notifications</div>
+  </div>
+
+</div>
+
+{% endblock %}

@@ -1,116 +1,885 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AI Music Generator</title>
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap');
-        body {
-            font-family: 'Poppins', sans-serif;
-            background: linear-gradient(135deg, #141E30, #243B55);
-            color: white;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            height: 100vh;
-            margin: 0;
-        }
+{% extends 'base.html' %}
+{% block content %}
 
-        .container {
-            background: rgba(255, 255, 255, 0.1);
-            padding: 40px;
-            border-radius: 20px;
-            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
-            backdrop-filter: blur(10px);
-            text-align: center;
-            width: 90%;
-            max-width: 600px;
-        }
+<style>
+  body {
+    background: radial-gradient(circle at top left, #020617, #020617, #020617);
+  }
 
-        h1 {
-            font-size: 2rem;
-            color: #00E0FF;
-            margin-bottom: 20px;
-            letter-spacing: 1px;
-        }
+  .home-wrapper {
+    max-width: 1180px;
+    margin: 26px auto 34px;
+    padding: 0 16px;
+    position: relative;
+    z-index: 1;
+  }
 
-        textarea {
-            width: 90%;
-            height: 120px;
-            padding: 15px;
-            border-radius: 10px;
-            border: none;
-            outline: none;
-            resize: none;
-            font-size: 16px;
-            margin-bottom: 20px;
-            background: rgba(255, 255, 255, 0.1);
-            color: white;
-        }
+  /* ====== NEW LAYOUT: LEFT (FORM+RESULT) / RIGHT (ROBOT) ====== */
+  .home-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 2.1fr) minmax(0, 1.1fr);
+    gap: 24px;
+    align-items: flex-start;
+  }
+  .home-main {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
 
-        button {
-            background-color: #00E0FF;
-            color: black;
-            padding: 12px 30px;
-            border: none;
-            border-radius: 10px;
-            cursor: pointer;
-            font-size: 16px;
-            transition: 0.3s;
-        }
+  @media (max-width: 960px) {
+    .home-layout {
+      grid-template-columns: 1fr;
+    }
+  }
 
-        button:hover {
-            background-color: #00bcd4;
-            transform: scale(1.05);
-        }
+  /* Loading overlay */
+  .loading-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15,23,42,0.92);
+    backdrop-filter: blur(10px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+  }
+  .loading-box {
+    background: rgba(15,23,42,0.98);
+    border-radius: 18px;
+    padding: 20px 26px;
+    border: 1px solid rgba(56,189,248,0.5);
+    box-shadow: 0 0 28px rgba(56,189,248,0.8);
+    text-align: center;
+    color: #e5f2ff;
+  }
+  .loading-box p {
+    margin-top: 10px;
+    font-size: 14px;
+  }
+  .loading-wave {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 4px;
+  }
+  .loading-wave span {
+    width: 4px;
+    height: 10px;
+    border-radius: 999px;
+    background: #22c55e;
+    animation: waveAnim 0.8s infinite ease-in-out;
+    animation-play-state: running;
+  }
+  .loading-wave span:nth-child(2){ animation-delay: 0.1s; }
+  .loading-wave span:nth-child(3){ animation-delay: 0.2s; }
+  .loading-wave span:nth-child(4){ animation-delay: 0.3s; }
+  .loading-wave span:nth-child(5){ animation-delay: 0.4s; }
 
-        .result {
-            margin-top: 25px;
-            animation: fadeIn 0.8s ease;
-        }
+  @keyframes waveAnim {
+    0%, 100% { height: 6px; opacity: 0.6; }
+    50% { height: 18px; opacity: 1; }
+  }
 
-        .mood {
-            font-size: 18px;
-            color: #FFD700;
-        }
+  /* Mood card */
+  .mood-card {
+    background: rgba(15,23,42,0.98);
+    border-radius: 24px;
+    padding: 24px 22px 20px;
+    border: 1px solid rgba(56,189,248,0.35);
+    box-shadow: 0 0 28px rgba(56,189,248,0.5);
+    margin-bottom: 4px;
+  }
+  .mood-title {
+    text-align: center;
+    font-size: 26px;
+    font-weight: 800;
+    color: #38bdf8;
+    text-shadow: 0 0 18px rgba(56,189,248,0.9);
+    margin-bottom: 4px;
+  }
+  .mood-sub {
+    text-align: center;
+    font-size: 14px;
+    color: #cbd5e1;
+    margin-bottom: 16px;
+  }
 
-        .sentiment {
-            font-size: 18px;
-            color: #00E0FF;
-        }
+  .mood-presets {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .preset {
+    border: none;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: rgba(15,23,42,0.9);
+    border: 1px solid rgba(56,189,248,0.45);
+    color: #e2f9ff;
+    cursor: pointer;
+    transition: 0.25s;
+    font-size: 12px;
+  }
+  .preset:hover {
+    background: rgba(56,189,248,0.95);
+    transform: translateY(-1px) scale(1.04);
+    box-shadow: 0 0 14px rgba(56,189,248,0.7);
+  }
 
-        audio {
-            margin-top: 15px;
-            width: 100%;
-            outline: none;
-        }
+  .field-select,
+  .field-textarea {
+    width: 100%;
+    padding: 11px 12px;
+    background: rgba(15,23,42,0.98);
+    border-radius: 13px;
+    border: 1px solid rgba(56,189,248,0.45);
+    color: #e0f2fe;
+    font-size: 14px;
+    margin-bottom: 12px;
+    outline: none;
+    transition: 0.25s;
+  }
+  .field-select:focus,
+  .field-textarea:focus {
+    border-color: #38bdf8;
+    box-shadow: 0 0 14px rgba(56,189,248,0.7);
+  }
+  .field-textarea {
+    min-height: 90px;
+    resize: vertical;
+  }
 
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(10px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-    </style>
-</head>
-<body>
-    <div class="container">
-        <h1>🎧 AI Music Generator</h1>
-        <form method="POST">
-            {% csrf_token %}
-            <textarea name="text" placeholder="Type something to express your mood...">{{ result.text|default_if_none:'' }}</textarea><br>
-            <button type="submit">Generate Music</button>
-        </form>
+  .hint {
+    text-align: center;
+    font-size: 11px;
+    color: #8da5c6;
+    margin-bottom: 14px;
+  }
 
-        {% if result %}
-        <div class="result">
-            <p class="mood">🧠 Mood: <strong>{{ result.mood }}</strong></p>
-            <p class="sentiment">💬 Sentiment: <strong>{{ result.sentiment }}</strong></p>
-            <audio controls autoplay>
-                <source src="{{ result.music_url }}" type="audio/wav">
-                Your browser does not support the audio element.
-            </audio>
+  .image-drop {
+    border: 2px dashed rgba(45,212,191,0.8);
+    background: rgba(3,65,55,0.28);
+    border-radius: 16px;
+    padding: 14px;
+    text-align: center;
+    color: #99f6e4;
+    cursor: pointer;
+    transition: 0.25s;
+    font-size: 13px;
+  }
+  .image-drop:hover {
+    background: rgba(4,85,72,0.46);
+    box-shadow: 0 0 16px rgba(45,212,191,0.8);
+  }
+  .file-name {
+    font-size: 11.5px;
+    text-align: center;
+    margin-top: 3px;
+    color: #67e8f9;
+  }
+
+  .analyze-btn {
+    width: 100%;
+    padding: 12px;
+    margin-top: 18px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #22c55e, #4ade80);
+    border: none;
+    color: #fff;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.25s;
+    box-shadow: 0 0 20px rgba(34,197,94,0.8);
+  }
+  .analyze-btn:hover:not(:disabled) {
+    transform: scale(1.03);
+    box-shadow: 0 0 26px rgba(34,197,94,1);
+  }
+  .analyze-btn:disabled {
+    opacity: 0.7;
+    cursor: default;
+  }
+
+  .error-box {
+    max-width: 1180px;
+    margin: 8px auto 14px;
+    padding: 10px 16px;
+    background: #431726;
+    border-radius: 12px;
+    color: #fee2e2;
+    border: 1px solid #fb7185;
+    font-size: 13px;
+  }
+.robot-player-wrap {
+  width: 100%;
+  height: 300px;            /* NEW – animation दिखाने के लिए */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#robot-player {
+  width: 100%;
+  max-height: 300px;   /* compress hone se bachayega */
+}
+
+
+  /* Result card */
+  .result-card {
+    background: rgba(15,23,42,0.98);
+    border-radius: 24px;
+    padding: 22px;
+    border: 1px solid rgba(56,189,248,0.3);
+    box-shadow: 0 0 26px rgba(56,189,248,0.5);
+    margin-top: 6px;
+  }
+  .result-heading {
+    font-size: 20px;
+    font-weight: 800;
+    color: #38d364;
+    margin-bottom: 4px;
+  }
+  .result-meta {
+    font-size: 14px;
+    color: #dbeafe;
+  }
+  .suggestion-text {
+    margin-top: 8px;
+    font-size: 15px;
+    color: #fef9c3;
+  }
+
+  audio {
+    width: 100%;
+    margin-top: 14px;
+    border-radius: 10px;
+  }
+
+  .spotify-title {
+    margin-top: 18px;
+    font-size: 17px;
+    font-weight: 800;
+    color: #38bdf8;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .spotify-title span.icon {
+    font-size: 18px;
+  }
+
+  .spotify-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 18px;
+    margin-top: 14px;
+  }
+
+  .spotify-card {
+    position: relative;
+    overflow: hidden;
+    background: radial-gradient(circle at top left, #020617, #020617, #020617);
+    padding: 14px 12px 12px;
+    border-radius: 18px;
+    border: 1px solid rgba(56,189,248,0.55);
+    box-shadow: 0 0 20px rgba(56,189,248,0.35);
+    transition: 0.25s;
+  }
+  .spotify-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 0 30px rgba(56,189,248,0.7);
+  }
+
+  .spotify-embed iframe {
+    border-radius: 12px;
+    width: 100%;
+  }
+
+  .spotify-info {
+    margin-top: 6px;
+    text-align: center;
+  }
+  .spotify-info h4 {
+    margin: 2px 0;
+    font-size: 14px;
+    color: #f9fafb;
+  }
+  .spotify-info p {
+    font-size: 12px;
+    color: #c7d2fe;
+  }
+
+  .spotify-actions {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 8px;
+  }
+
+  .play-btn,
+  .share-btn {
+    padding: 7px 14px;
+    border-radius: 999px;
+    border: none;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    transition: 0.2s;
+  }
+
+  .play-btn {
+    background: #16a34a;
+    color: #f9fafb;
+  }
+  .play-btn:hover {
+    background: #15803d;
+    transform: translateY(-1px);
+  }
+
+  .share-btn {
+    background: rgba(56,189,248,0.1);
+    color: #e0f2fe;
+    border: 1px solid rgba(56,189,248,0.7);
+  }
+  .share-btn:hover {
+    background: rgba(56,189,248,0.25);
+    transform: translateY(-1px);
+  }
+
+  /* Soundwave footer in card */
+  .soundwave {
+    position: absolute;
+    bottom: 6px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 2px;
+    opacity: 0.6;
+    pointer-events: none;
+  }
+  .soundwave span {
+    width: 3px;
+    height: 6px;
+    background: #22c55e;
+    border-radius: 999px;
+    animation: cardWave 1s infinite ease-in-out;
+    animation-play-state: paused;
+  }
+  .spotify-card:hover .soundwave span {
+    animation-play-state: running;
+  }
+  .soundwave span:nth-child(2){ animation-delay: 0.1s; }
+  .soundwave span:nth-child(3){ animation-delay: 0.2s; }
+  .soundwave span:nth-child(4){ animation-delay: 0.3s; }
+  .soundwave span:nth-child(5){ animation-delay: 0.4s; }
+
+  @keyframes cardWave {
+    0%, 100% { height: 4px; opacity: 0.5; }
+    50% { height: 14px; opacity: 1; }
+  }
+
+  /* ====== NEW ROBOT PANEL (RIGHT SIDE) ====== */
+  .robot-panel {
+    background: radial-gradient(circle at top, rgba(15,23,42,0.98), #020617);
+    border-radius: 24px;
+    padding: 18px 18px 20px;
+    border: 1px solid rgba(56,189,248,0.45);
+    box-shadow: 0 0 30px rgba(56,189,248,0.55);
+    position: relative;
+    overflow: hidden;
+  }
+  .robot-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 6px;
+    gap: 8px;
+  }
+  .robot-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: #e5f2ff;
+  }
+  .robot-mood-pill {
+    font-size: 11px;
+    padding: 4px 9px;
+    border-radius: 999px;
+    background: rgba(56,189,248,0.2);
+    color: #bae6fd;
+  }
+  .robot-player-wrap {
+    margin: 4px 0 4px;
+    border-radius: 18px;
+    background: radial-gradient(circle at top, rgba(8,47,73,0.9), rgba(15,23,42,1));
+    border: 1px solid rgba(56,189,248,0.55);
+    padding: 6px;
+  }
+  .robot-status {
+    margin-top: 6px;
+    font-size: 13px;
+    color: #cbd5e1;
+  }
+  .robot-status span {
+    color: #4ade80;
+    font-weight: 600;
+  }
+  .robot-tip {
+    margin-top: 10px;
+    font-size: 12px;
+    color: #9ca3af;
+  }
+
+  @media (max-width: 900px) {
+    .home-wrapper {
+      margin: 20px auto 28px;
+      padding: 0 12px;
+    }
+    .mood-card {
+      padding: 18px 16px 18px;
+    }
+    .result-card {
+      padding: 18px 16px 18px;
+    }
+    .robot-panel {
+      order: -1;  /* mobile pe upar aa jayega */
+    }
+  }
+
+  @media (max-width: 640px) {
+    .spotify-grid {
+      grid-template-columns: 1fr;
+    }
+    .mood-title {
+      font-size: 22px;
+    }
+    .mood-sub {
+      font-size: 13px;
+    }
+  }/* ✨ FLOATING MUSIC EMOJI ANIMATION */
+.floating-emoji {
+  position: fixed;
+  font-size: 28px;
+  animation: floatUp 6s linear infinite;
+  opacity: 0.8;
+  z-index: 1;
+  pointer-events: none;
+}
+@keyframes floatUp {
+  0% {
+    transform: translateY(100vh) translateX(0);
+    opacity: 0;
+  }
+  20% { opacity: 1; }
+  100% {
+    transform: translateY(-10vh) translateX(30px);
+    opacity: 0;
+  }
+}
+
+</style>
+  <script>
+const emojis = ["🎵", "🎶", "🎧", "🎤", "🎹", "🎼"];
+
+function spawnEmoji() {
+  const emoji = document.createElement("div");
+  emoji.className = "floating-emoji";
+  emoji.innerText = emojis[Math.floor(Math.random() * emojis.length)];
+  emoji.style.left = Math.random() * 100 + "vw";
+  emoji.style.animationDuration = (4 + Math.random() * 4) + "s";
+  document.body.appendChild(emoji);
+  setTimeout(() => emoji.remove(), 8000);
+}
+
+setInterval(spawnEmoji, 900);
+</script>
+
+{% if error %}
+  <div class="error-box">
+    {{ error }}
+  </div>
+{% endif %}
+
+<div class="home-wrapper">
+  <div class="home-layout">
+
+    <!-- LEFT: MAIN (FORM + RESULT) -->
+    <div class="home-main">
+
+      <!-- Mood Input Card -->
+      <div class="mood-card">
+        <h2 class="mood-title">🎭 Tell Us Your Mood</h2>
+        <p class="mood-sub">
+          Type how you feel or upload an image — our AI will detect your emotion and pick songs that match your heart.
+        </p>
+
+        <div class="mood-presets">
+          <button class="preset" data-mood="Feeling happy and full of energy today!">😊 Energetic</button>
+          <button class="preset" data-mood="Feeling low and overthinking a lot.">😔 Low Mood</button>
+          <button class="preset" data-mood="Need music that helps me focus while studying.">📚 Study Focus</button>
+          <button class="preset" data-mood="Heartbreak vibes... missing someone badly.">💔 Heartbreak</button>
+          <button class="preset" data-mood="I want full party bangers!">🎉 Party Mode</button>
         </div>
+
+        <form id="mood-form" method="post" enctype="multipart/form-data">
+          {% csrf_token %}
+
+          <select id="language-select" name="language" class="field-select"></select>
+
+          <select id="singer-select" name="singer" class="field-select">
+            <option value="">🎤 Select Singer (Optional)</option>
+          </select>
+
+          <textarea id="mood-text" name="text" class="field-textarea"
+            placeholder="Tell us how you're feeling..."></textarea>
+
+          <div class="hint">Honest mood → better playlist recommendations 🔥</div>
+
+          <input type="file" id="image-input" name="image" accept="image/*" hidden>
+          <div class="image-drop" onclick="document.getElementById('image-input').click()">
+            📷 Upload picture (optional)
+          </div>
+          <div id="file-name" class="file-name"></div>
+
+          <button id="analyze-btn" type="submit" class="analyze-btn">🎧 Analyze Mood</button>
+        </form>
+      </div>
+
+      {% if mood %}
+      <div id="result-section" class="result-card">
+        <div class="result-heading">Detected Mood: {{ mood|title }}</div>
+        <div class="result-meta"><b>Sentiment:</b> {{ sentiment }}</div>
+        <div class="suggestion-text"><b>AI Suggestion:</b> {{ suggestion }}</div>
+
+        {% if audio_url %}
+          <audio id="mood-audio" controls>
+            <source src="{{ audio_url }}" type="audio/wav">
+          </audio>
         {% endif %}
+        {% if spotify_tracks %}
+          <div class="spotify-title">
+            <span class="icon">🎧</span>
+            <span>Spotify Recommendations for this mood</span>
+          </div>
+
+          <div class="spotify-grid">
+            {% for track in spotify_tracks %}
+              <div class="spotify-card">
+                <div class="spotify-embed">
+                  <iframe
+                    src="https://open.spotify.com/embed/track/{{ track.id }}"
+                    width="100%" height="80" frameBorder="0"
+                    allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+                    loading="lazy">
+                  </iframe>
+                </div>
+
+                <div class="spotify-info">
+                  <h4>{{ track.name }}</h4>
+                  <p>{{ track.artist }}</p>
+                </div>
+
+                <div class="spotify-actions">
+                  {% if track.spotify_url %}
+                    <a class="play-btn" href="{{ track.spotify_url }}" target="_blank">
+                      ▶ Play on Spotify
+                    </a>
+                    <button
+                      type="button"
+                      class="share-btn"
+                      data-track-name="{{ track.name }}"
+                      data-track-url="{{ track.spotify_url }}">
+                      🔗 Share
+                    </button>
+                  {% endif %}
+                </div>
+
+                <div class="soundwave">
+                  <span></span><span></span><span></span><span></span><span></span>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      </div>
+      {% endif %}
     </div>
-</body>
-</html>
+
+    <!-- RIGHT: FUTURISTIC DJ ROBOT PANEL -->
+    
+<aside class="robot-panel">
+  <div class="robot-header">
+      <div class="robot-title">DJ Robo • Mood Companion 🤖🎧</div>
+      <div class="robot-mood-pill" id="robot-mood-pill">
+        Idle • waiting for your vibe
+      </div>
+  </div>
+
+  <div class="robot-player-wrap">
+    <dotlottie-player
+    id="robot-player"
+    src="/static/robo/animations/futuristic_idle.json"
+    background="transparent"
+    speed="1"
+    style="width: 100%; height: 300px;"
+    loop
+    autoplay>
+</dotlottie-player>
+
+  </div>
+
+
+
+  </div>
+
+  <div class="robot-status" id="robot-status">
+    Current state: <span>Idle</span> — Type your mood or upload a pic to wake me up!
+  </div>
+  <p class="robot-tip" id="robot-tip">
+    Tip: When your mood is analyzed, I’ll react — happy, sad, calm, or full party mode.
+    Hit play on any track and I switch to DJ mode. 🎚️
+  </p>
+</aside>
+
+  </div> <!-- /.home-layout -->
+</div> <!-- /.home-wrapper -->
+
+<!-- Loading overlay -->
+<div id="loading-overlay" class="loading-overlay">
+  <div class="loading-box">
+    <div class="loading-wave">
+      <span></span><span></span><span></span><span></span><span></span>
+    </div>
+    <p>Analyzing your mood…</p>
+  </div>
+</div>
+
+<!-- Lottie player script -->
+<script src="https://unpkg.com/@dotlottie/player-component@latest/dist/dotlottie-player.mjs" type="module"></script>
+
+
+<script>
+  // Language → singers map
+  const singersByLanguage = {
+    "Hindi": ["Arijit Singh","Shreya Ghoshal","Jubin Nautiyal","Sonu Nigam","Neha Kakkar"],
+    "English": ["Ed Sheeran","Taylor Swift","The Weeknd","Adele","Justin Bieber"],
+    "Bhojpuri": ["Khesari Lal Yadav","Pawan Singh","Ritesh Pandey","Neelkamal Singh"],
+    "Punjabi": ["Sidhu Moosewala","Diljit Dosanjh","Karan Aujla","B Praak"],
+    "Tamil": ["Anirudh Ravichander","Hariharan","Shankar Mahadevan"],
+    "Telugu": ["Sid Sriram","Devi Sri Prasad"],
+    "Marathi": ["Ajay-Atul","Avadhoot Gupte"],
+    "Gujarati": ["Kinjal Dave","Geeta Rabari"],
+    "Korean": ["BTS","Blackpink","EXO","IU"],
+    "Spanish": ["Enrique Iglesias","Shakira","Maluma","Bad Bunny"]
+  };
+
+  const languages = Object.keys(singersByLanguage);
+  const langSel = document.getElementById("language-select");
+  const singerSel = document.getElementById("singer-select");
+  const moodText = document.getElementById("mood-text");
+
+  // Populate languages
+  languages.forEach(l => {
+    const o = document.createElement("option");
+    o.value = l;
+    o.textContent = l;
+    langSel.appendChild(o);
+  });
+  langSel.value = "Hindi";
+
+  function populateSingers() {
+    singerSel.innerHTML = '<option value="">🎤 Select Singer (Optional)</option>';
+    (singersByLanguage[langSel.value] || []).forEach(n => {
+      const o = document.createElement("option");
+      o.value = n;
+      o.textContent = n;
+      singerSel.appendChild(o);
+    });
+  }
+  langSel.addEventListener("change", populateSingers);
+  populateSingers();
+
+  // Preset mood buttons
+  document.querySelectorAll(".preset").forEach(btn => {
+    btn.addEventListener("click", () => {
+      moodText.value = btn.dataset.mood || "";
+      moodText.focus();
+      setRobotState("typing");
+    });
+  });
+
+  // File name display
+  const imageInput = document.getElementById("image-input");
+  const fileNameLabel = document.getElementById("file-name");
+  if (imageInput) {
+    imageInput.addEventListener("change", (e) => {
+      fileNameLabel.textContent = e.target.files.length
+        ? "Selected: " + e.target.files[0].name
+        : "";
+      if (e.target.files.length) {
+        setRobotState("photo");
+      }
+    });
+  }
+
+  // Loading overlay on submit
+  const moodForm = document.getElementById("mood-form");
+  const analyzeBtn = document.getElementById("analyze-btn");
+  const loadingOverlay = document.getElementById("loading-overlay");
+
+  if (moodForm) {
+    moodForm.addEventListener("submit", () => {
+      if (loadingOverlay) loadingOverlay.style.display = "flex";
+      if (analyzeBtn) {
+        analyzeBtn.disabled = true;
+        analyzeBtn.textContent = "Analyzing...";
+      }
+      setRobotState("analyzing");
+    });
+  }
+
+  // Share track
+  function shareTrack(name, url) {
+    if (!url) return;
+    const shareText = `Listen to "${name}" on Spotify`;
+    if (navigator.share) {
+      navigator.share({
+        title: name + " | MusicGen Studio",
+        text: shareText,
+        url: url
+      }).catch(() => {});
+    } else if (navigator.clipboard) {
+      navigator.clipboard.writeText(url)
+        .then(() => alert("Link copied to clipboard!"))
+        .catch(() => alert("Share this link:\n" + url));
+    } else {
+      alert("Share this link:\n" + url);
+    }
+  }
+
+  document.querySelectorAll(".share-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const name = btn.dataset.trackName || "Song";
+      const url = btn.dataset.trackUrl || "";
+      shareTrack(name, url);
+    });
+  });
+
+  // Scroll to results when available
+  const resultSec = document.getElementById("result-section");
+  if (resultSec) {
+    resultSec.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  // ====== ROBOT STATE CONTROL ======
+  const robotPlayer = document.querySelector("lottie-player#robot-player");
+  const robotMoodPill = document.getElementById("robot-mood-pill");
+  const robotStatus = document.getElementById("robot-status");
+
+  // Map states -> animation json (match your static/robo/animations folder)
+const robotAnimations = {
+  idle: "/static/robo/animations/futuristic_idle.json",
+  analyzing: "/static/robo/animations/futuristic_scanning.json",
+  typing: "/static/robo/animations/futuristic_scanning.json",
+  photo: "/static/robo/animations/futuristic_scanning.json",
+  happy: "/static/robo/animations/futuristic_happy.json",
+  sad: "/static/robo/animations/futuristic_sad.json",
+  calm: "/static/robo/animations/futuristic_calm.json",
+  angry: "/static/robo/animations/futuristic_fastdance.json",
+  dj: "/static/robo/animations/dj_robot_dance.json",
+};
+
+
+
+  function updateRobotText(state) {
+    if (!robotMoodPill || !robotStatus) return;
+
+    switch (state) {
+      case "analyzing":
+        robotMoodPill.textContent = "Analyzing your vibe…";
+        robotStatus.innerHTML = 'Current state: <span>Analyzing</span> — Give me a second to feel your mood.';
+        break;
+      case "typing":
+        robotMoodPill.textContent = "Listening to your words";
+        robotStatus.innerHTML = 'Current state: <span>Listening</span> — Type anything, I read between the lines.';
+        break;
+      case "photo":
+        robotMoodPill.textContent = "Reading your picture";
+        robotStatus.innerHTML = 'Current state: <span>Vision Mode</span> — I am scanning your face & vibes.';
+        break;
+      case "happy":
+        robotMoodPill.textContent = "Mood: Happy 🎉";
+        robotStatus.innerHTML = 'Current state: <span>Party Mode</span> — Let’s dance on these tracks!';
+        break;
+      case "sad":
+        robotMoodPill.textContent = "Mood: Sad 😢";
+        robotStatus.innerHTML = 'Current state: <span>Soft Mode</span> — I picked songs that understand you.';
+        break;
+      case "calm":
+        robotMoodPill.textContent = "Mood: Calm 🌙";
+        robotStatus.innerHTML = 'Current state: <span>Chill Mode</span> — Relax, I have lo-fi style tracks ready.';
+        break;
+      case "angry":
+        robotMoodPill.textContent = "Mood: Intense ⚡";
+        robotStatus.innerHTML = 'Current state: <span>Energy Mode</span> — High-energy tracks coming in.';
+        break;
+      case "dj":
+        robotMoodPill.textContent = "DJ Mode 🎧";
+        robotStatus.innerHTML = 'Current state: <span>DJ Live</span> — Playing along with your music.';
+        break;
+      default:
+        robotMoodPill.textContent = "Idle • waiting for your vibe";
+        robotStatus.innerHTML = 'Current state: <span>Idle</span> — Type your mood or upload a pic to wake me up!';
+    }
+  }
+
+  function setRobotState(state) {
+    if (!robotPlayer) return;
+    const src = robotAnimations[state] || robotAnimations["idle"];
+    if (robotPlayer.getAttribute("src") !== src) {
+      robotPlayer.setAttribute("src", src);
+    }
+    updateRobotText(state);
+  }
+
+  // When page loads with a detected mood -> set correct animation
+  (function initRobotFromServerMood() {
+    const rawMood = "{{ mood|default:'' }}".toLowerCase();
+    if (!rawMood) {
+      setRobotState("idle");
+      return;
+    }
+
+    if (rawMood.includes("happy")) setRobotState("happy");
+    else if (rawMood.includes("sad")) setRobotState("sad");
+    else if (rawMood.includes("angry")) setRobotState("angry");
+    else if (rawMood.includes("calm")) setRobotState("calm");
+    else setRobotState("typing");
+  })();
+
+  // Audio events -> DJ mode when playing
+  document.querySelectorAll("audio").forEach(a => {
+    a.addEventListener("play", () => setRobotState("dj"));
+    a.addEventListener("pause", () => {
+      const rawMood = "{{ mood|default:'' }}".toLowerCase();
+      if (!rawMood) { setRobotState("idle"); return; }
+      if (rawMood.includes("happy")) setRobotState("happy");
+      else if (rawMood.includes("sad")) setRobotState("sad");
+      else if (rawMood.includes("angry")) setRobotState("angry");
+      else if (rawMood.includes("calm")) setRobotState("calm");
+      else setRobotState("typing");
+    });
+  });
+</script>
+
+
+{% endblock %}

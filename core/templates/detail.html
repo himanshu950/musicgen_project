@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="card">
+  <h2>Generate Music 🎶</h2>
+
+  {% if error %}
+    <div style="color:#ff7070;background:#232a3b;padding:10px;border-radius:8px;margin-bottom:10px;">
+      {{ error }}
+    </div>
+  {% endif %}
+
+  <!-- Mood Input Form -->
+  <form method="post">
+    {% csrf_token %}
+    <textarea name="text" placeholder="Describe your mood or feeling..." rows="3" style="width:100%;padding:8px;border-radius:6px;"></textarea><br>
+    <button class="btn" type="submit" style="margin-top:10px;">Analyze & Generate</button>
+  </form>
+
+  <!-- Result Display -->
+  {% if mood %}
+  <div class="result" style="margin-top:20px;text-align:left;">
+    <p><strong>Mood:</strong> {{ mood }}</p>
+    <p><strong>Sentiment:</strong> {{ sentiment }}</p>
+    <p><strong>Suggested Music:</strong> {{ suggestion }}</p>
+
+    <!-- 🎧 Local/Generated Audio Player -->
+    {% if audio_url %}
+    <div style="margin-top:15px;text-align:center;">
+      <h4>🎵 Generated/Local Music</h4>
+      <audio controls style="width:100%;border-radius:12px;">
+        <source src="{{ audio_url }}" type="audio/mpeg">
+        Your browser does not support the audio element.
+      </audio>
+    </div>
+    {% endif %}
+
+    <!-- 🎶 Spotify Recommended Track -->
+    {% if spotify_track_id %}
+    <div style="margin-top:25px;text-align:center;">
+      <h4>🎧 Spotify Recommended Track</h4>
+      <iframe 
+          style="border-radius:12px"
+          src="https://open.spotify.com/embed/track/{{ spotify_track_id }}?utm_source=generator"
+          width="100%" height="80" frameborder="0"
+          allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture">
+      </iframe>
+    </div>
+    {% endif %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

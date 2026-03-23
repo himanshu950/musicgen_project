@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MusicGen Studio | by Himanshu</title>
+  <style>
+    :root {
+      --bg-color: radial-gradient(circle at top left, #020617, #020617, #020617);
+      --text-color: #eaf1ff;
+      --header-bg: rgba(15, 23, 42, 0.98);
+      --footer-bg: rgba(15, 23, 42, 0.98);
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.3);
+    }
+
+    body.light-mode {
+      --bg-color: radial-gradient(circle at top left, #f1f5f9, #e2e8f0);
+      --text-color: #111827;
+      --header-bg: rgba(255, 255, 255, 0.95);
+      --footer-bg: rgba(255, 255, 255, 0.98);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: var(--bg-color);
+      background-attachment: fixed;
+      background-size: cover;
+      color: var(--text-color);
+      font-family: "Poppins", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      transition: background 0.4s ease, color 0.3s ease;
+    }
+
+    /* Header */
+    header {
+      background: var(--header-bg);
+      backdrop-filter: blur(14px);
+      padding: 12px 32px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+      box-shadow: 0 0 22px rgba(15, 23, 42, 0.8);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .logo-icon {
+      font-size: 24px;
+      color: var(--accent);
+      text-shadow: 0 0 15px var(--accent), 0 0 30px var(--accent);
+      animation: pulse 1.4s infinite ease-in-out;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.2); opacity: 0.85; }
+    }
+
+    header h1 {
+      color: #e5f7ff;
+      font-size: 22px;
+      margin: 0;
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+
+    header h1 span {
+      color: #9ca3af;
+      font-weight: 500;
+      font-size: 13px;
+    }
+
+    nav {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      font-size: 14px;
+    }
+
+    nav a {
+      color: var(--text-color);
+      text-decoration: none;
+      font-weight: 500;
+      position: relative;
+      padding-bottom: 2px;
+      transition: color 0.25s ease;
+    }
+
+    nav a::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: -3px;
+      width: 0;
+      height: 2px;
+      background: var(--accent);
+      transition: width 0.25s ease;
+    }
+
+    nav a:hover {
+      color: var(--accent);
+    }
+
+    nav a:hover::after {
+      width: 100%;
+    }
+
+    .theme-toggle {
+      cursor: pointer;
+      font-size: 20px;
+      border: none;
+      background: none;
+      color: var(--accent);
+      transition: transform 0.3s ease;
+    }
+
+    .theme-toggle:hover {
+      transform: rotate(18deg) scale(1.15);
+    }
+
+    /* Profile dropdown */
+    .profile-container {
+      position: relative;
+      display: inline-block;
+      z-index: 60;
+    }
+
+    .profile-btn {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--text-color);
+      font-weight: 500;
+      font-family: inherit;
+      font-size: 14px;
+    }
+
+    .user-info {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .profile-pic {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--accent);
+      box-shadow: 0 0 10px rgba(56,189,248,0.5);
+    }
+
+    .dropdown {
+      display: none;
+      position: absolute;
+      right: 0;
+      top: 42px;
+      background: rgba(15, 23, 42, 0.98);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 18px 35px rgba(15, 23, 42, 0.9);
+      min-width: 150px;
+    }
+
+    .dropdown a {
+      display: block;
+      padding: 9px 14px;
+      color: #e5e7eb;
+      text-decoration: none;
+      font-size: 13px;
+    }
+
+    .dropdown a:hover {
+      background: rgba(30, 64, 175, 0.7);
+    }
+
+    /* Main container */
+    .container-main {
+      flex: 1;
+      width: 100%;
+    }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      padding: 14px 10px;
+      font-size: 13px;
+      border-top: 1px solid rgba(148, 163, 184, 0.3);
+      background: var(--footer-bg);
+      color: var(--text-color);
+      box-shadow: 0 -4px 18px rgba(15, 23, 42, 0.8);
+      margin-top: 10px;
+    }
+
+    footer span {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    /* Floating background icons (optional) */
+    .bg-icon {
+      position: fixed;
+      font-size: 24px;
+      opacity: 0.08;
+      pointer-events: none;
+      animation: floatIcon 18s linear infinite;
+      z-index: 0;
+    }
+
+    .bg-icon:nth-child(1) { left: 5%; top: 40%; }
+    .bg-icon:nth-child(2) { left: 80%; top: 20%; animation-delay: 4s; }
+    .bg-icon:nth-child(3) { left: 15%; top: 80%; animation-delay: 7s; }
+    .bg-icon:nth-child(4) { left: 92%; top: 65%; animation-delay: 10s; }
+
+    @keyframes floatIcon {
+      from { transform: translateY(20px); }
+      to { transform: translateY(-30px); }
+    }
+
+    /* Responsive header */
+    @media (max-width: 800px) {
+      header {
+        padding: 10px 14px;
+      }
+      header h1 {
+        font-size: 18px;
+      }
+      header h1 span {
+        display: none;
+      }
+      nav {
+        gap: 12px;
+        font-size: 13px;
+      }
+      .profile-btn span {
+        display: none;
+      }
+    }
+
+    @media (max-width: 520px) {
+      nav a {
+        display: none;
+      }
+      nav a.nav-main {
+        display: inline-block;
+      }
+      .theme-toggle {
+        font-size: 18px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- subtle floating icons -->
+  <div class="bg-icon">🎵</div>
+  <div class="bg-icon">🎧</div>
+  <div class="bg-icon">🎶</div>
+  <div class="bg-icon">🎼</div>
+
+  <header>
+    <div class="logo">
+      <div class="logo-icon">🎧</div>
+      <h1>MusicGen Studio <span>by Himanshu</span></h1>
+    </div>
+
+    <nav>
+      <button id="theme-toggle" class="theme-toggle" title="Toggle theme">🌙</button>
+
+      <a href="{% url 'home' %}" class="nav-main">Home</a>
+      <a href="{% url 'history' %}" class="nav-main">History</a>
+      {% if user.is_authenticated %}
+        <a href="{% url 'dashboard' %}" class="nav-main">Dashboard</a>
+      {% endif %}
+
+      {% if user.is_authenticated %}
+        <div class="profile-container">
+          <button class="profile-btn" id="profileBtn">
+            <span class="user-info">Hi, {{ user.username }}</span>
+            {% if user.profile.image %}
+              <img src="{{ user.profile.image.url }}" alt="Profile" class="profile-pic">
+            {% endif %}
+          </button>
+          <div class="dropdown" id="dropdownMenu">
+            <a href="{% url 'profile' %}">👤 View Profile</a>
+            <a href="{% url 'dashboard' %}">📊 Dashboard</a>
+            <a href="{% url 'logout' %}">🚪 Logout</a>
+          </div>
+        </div>
+      {% else %}
+        <a href="{% url 'register' %}" class="nav-main">Register</a>
+        <a href="{% url 'login' %}" class="nav-main">Login</a>
+      {% endif %}
+    </nav>
+  </header>
+
+  <main class="container-main">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer>
+    <p>🌟 Designed & Developed with ❤️ by <span>Himanshu</span> | © 2025 MusicGen Studio</p>
+  </footer>
+
+  <script>
+    // Theme toggle
+    const toggleButton = document.getElementById("theme-toggle");
+    const body = document.body;
+    const savedTheme = localStorage.getItem("theme");
+
+    if (savedTheme === "light") {
+      body.classList.add("light-mode");
+      toggleButton.textContent = "☀️";
+    }
+
+    toggleButton.addEventListener("click", () => {
+      body.classList.toggle("light-mode");
+      const isLight = body.classList.contains("light-mode");
+      toggleButton.textContent = isLight ? "☀️" : "🌙";
+      localStorage.setItem("theme", isLight ? "light" : "dark");
+    });
+
+    // Profile dropdown
+    const profileBtn = document.getElementById("profileBtn");
+    const dropdownMenu = document.getElementById("dropdownMenu");
+
+    document.addEventListener("click", (e) => {
+      if (profileBtn && dropdownMenu) {
+        if (profileBtn.contains(e.target)) {
+          dropdownMenu.style.display = dropdownMenu.style.display === "block" ? "none" : "block";
+        } else if (!dropdownMenu.contains(e.target)) {
+          dropdownMenu.style.display = "none";
+        }
+      }
+    });
+  </script>
+</body>
+</html>

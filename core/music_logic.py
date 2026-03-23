@@ -1,22 +1,15 @@
-import random
-
 def analyze_mood(text):
     text = text.lower()
-    if any(word in text for word in ["happy", "joy", "excited", "good", "awesome"]):
-        mood = "Happy"
-        music_file = "/static/happy.wav"
-    elif any(word in text for word in ["sad", "depressed", "cry", "lonely"]):
-        mood = "Sad"
-        music_file = "/static/sad.wav"
-    elif any(word in text for word in ["calm", "peace", "relax", "cool"]):
-        mood = "Calm"
-        music_file = "/static/calm.wav"
-    elif any(word in text for word in ["angry", "mad", "rage", "furious"]):
-        mood = "Angry"
-        music_file = "/static/angry.wav"
+    if any(word in text for word in ['sad', 'depressed', 'cry']):
+        mood = 'sad'
+    elif any(word in text for word in ['happy', 'joy', 'excited']):
+        mood = 'happy'
+    elif any(word in text for word in ['angry', 'mad', 'furious']):
+        mood = 'angry'
     else:
-        mood = random.choice(["Chill", "Energetic", "Peaceful"])
-        music_file = f"/static/{mood.lower()}.wav"
+        mood = 'calm'
 
-    sentiment = "Positive" if mood in ["Happy", "Chill", "Energetic"] else "Neutral"
-    return {"mood": mood, "sentiment": sentiment, "music_file": music_file}
+    sentiment = 'Positive' if mood in ['happy', 'calm'] else 'Negative'
+    music_file = f"/static/{mood}.wav"
+
+    return {'mood': mood, 'sentiment': sentiment, 'music_file': music_file}
